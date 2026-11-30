@@ -26,6 +26,8 @@
 
 최종 공개 코드에서는 정왕동 63개 점과 네 한국어 특성 이름표의 온전한 표시를 재확인했습니다. [전체 수집·복구 자료 보관 실행](https://github.com/MOON001208/Siheunghouseprice/actions/runs/46432321712)과 [코드 전용 배포 실행](https://github.com/MOON001208/Siheunghouseprice/actions/runs/46435193186)이 모두 성공했습니다. 후자는 MOLIT·Kakao 호출 없이 현재 검증 공개본을 재사용했고 Python 검사 26개를 통과했습니다.
 
+공개 사이트에서 2026 시화MTV푸르지오디오션·2025 신천역에피트·2017 한라비발디캠퍼스를 실제 검색 목록으로 누적 선택해 913건/3개·아파트별 추이·PCA 점 3개·격자 0개를 확인했고, 모달 검색창에서 Esc로 닫아도 세 선택과 건수가 유지됐습니다. 모바일 범례 여백 수정본도 [최종 배포 실행](https://github.com/MOON001208/Siheunghouseprice/actions/runs/46436238807)에서 통과했습니다. 수정본의 마지막 추가 캡처 중 ego-lite가 위치 권한 프롬프트를 감지해 사용자에게 제어를 넘겼으므로 이후 브라우저 조작·캡처는 수행하지 않았습니다. 이 추가 캡처는 통과로 계산하지 않습니다. 앱 코드에서 현재 위치 조회를 요청하지 않으며 권한 없이 사용할 수 있습니다.
+
 증거는 `artifacts/ego-production-deploy/round-*.mjs`, CSV와 스크린샷입니다. Windows 호스트 DPI로 일부 데스크톱 캡처 오른쪽 약 20%가 잘리는 경우가 있어 전체 배치를 스크린샷 한 장만으로 판정하지 않았습니다. DOM의 실제 너비·가로 넘침·출력 상태와 실제 포인터 hit target을 함께 확인했습니다.
 
 R 엔진의 고정 기준 비교는 [STATIC_DATA_PARITY.md](STATIC_DATA_PARITY.md), 갱신·회귀/공간 차단 게이트는 [STATIC_REFRESH.md](STATIC_REFRESH.md)에 있습니다. 거래 이력이 없는 전체 신축 재고와 철거된 과거 단지 4개/118건의 정확한 위치 복구는 범위 밖으로 유지합니다. API 키는 브라우저나 정적 파일에 배포하지 않습니다.
