@@ -23,6 +23,8 @@ jobs:
   publish:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    env:
+      TZ: Asia/Seoul
     permissions:
       contents: write
       pages: write
@@ -63,15 +65,27 @@ jobs:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
         run: python scripts/refresh-static.py --execute
       - run: node scripts/check-static-output.mjs
-      - name: Persist verified coordinate registry
+      - run: node scripts/record-static-refresh.mjs
+      - name: Persist verified coordinate registry and refresh audit
         run: |
-          if ! git diff --quiet -- automation/coordinate-registry.json; then
+          git add automation/coordinate-registry.json automation/last-validated-refresh.json
+          if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add automation/coordinate-registry.json
-            git commit -m 'Refresh verified apartment coordinate registry'
+            git commit -m 'Record validated transaction refresh'
             git push origin HEAD:main
           fi
+      - name: Retain validated data for recovery
+        uses: actions/upload-artifact@v7
+        with:
+          name: validated-data-${{ github.run_id }}
+          retention-days: 90
+          path: |
+            static/data/
+            automation/coordinate-registry.json
+            artifacts/automation/**/candidate.rds
+            artifacts/automation/**/candidate.json
+            artifacts/automation/**/check-report.json
       - name: Package only public application assets
         run: node scripts/package-static.mjs
       - uses: actions/configure-pages@v6

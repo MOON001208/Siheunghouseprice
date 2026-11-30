@@ -85,7 +85,7 @@ export function renderPca(container, pca, { focused, query = "", enlarged = fals
   const c = frame(container, xr, yr, { xlabel:`PC1 (${(pca.variance[0]*100).toFixed(1)}%)`,ylabel:`PC2 (${(pca.variance[1]*100).toFixed(1)}%)`,xformat:n=>n.toFixed(1),yformat:n=>n.toFixed(1),zero:true });
   const q = query.trim().toLocaleLowerCase("ko-KR");
   const matches = points.filter(p=>`${p.name} ${p.id}`.toLocaleLowerCase("ko-KR").includes(q));
-  const boxes = [], labelLayer = el("g");
+  const boxes = [], labelLayer = el("g", { "pointer-events": "none" });
   const label = (name, xx, yy, feature = false) => {
     const width = Math.min(c.w-c.p.l-c.p.r, Math.max(45, [...name].reduce((v,ch)=>v+(/[\uac00-\ud7af]/.test(ch)?12:6.5),0)+12)), height = 23;
     const choices = [[10,-30],[10,8],[-width-10,-30],[-width-10,8],[-width/2,-42],[-width/2,22]];
