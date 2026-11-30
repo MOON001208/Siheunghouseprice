@@ -1,6 +1,12 @@
 name: Static site and weekly data refresh
 on:
   workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: Collect the full API history before publishing
+        required: true
+        type: boolean
+        default: true
   schedule:
     # Monday 06:17 Asia/Seoul. GitHub may delay scheduled runs.
     - cron: '17 21 * * 0'
@@ -60,10 +66,14 @@ jobs:
       - name: Run Shiny and snapshot regression checks
         run: Rscript scripts/check.R
       - name: Collect, verify coordinates, and export a complete candidate
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
         run: python scripts/refresh-static.py --execute
+      - name: Reuse the current verified dataset for a code-only update
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_data)
+        run: python scripts/fetch-static-data.py
       - run: node scripts/check-static-output.mjs
       - run: node scripts/record-static-refresh.mjs
       - name: Persist verified coordinate registry and refresh audit

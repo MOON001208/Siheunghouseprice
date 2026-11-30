@@ -1,6 +1,6 @@
 # 시흥 아파트 실거래 비교
 
-정적 웹앱은 브라우저에서 지도·필터·월평균·회귀선·PCA를 계산합니다. R 서버와 WebSocket 연결이 필요하지 않으며, 브라우저에 API 키를 전달하지 않습니다.
+정적 웹앱은 브라우저에서 지도·필터·월평균·회귀선·PCA를 계산합니다. R 서버와 WebSocket 연결이 필요하지 않으며, 브라우저에 API 키를 전달하지 않습니다. 정기 갱신 대상은 정적 사이트이며, Shiny 주소는 2026-11-30 개선본으로 유지합니다.
 
 - 정적 사이트: https://MOON001208.github.io/Siheunghouseprice/
 - Shiny 버전: https://xoosl0331.shinyapps.io/Siheunghouseprice/
@@ -22,9 +22,11 @@ http://127.0.0.1:3846/ 에서 확인합니다. 최신 로컬 RDS가 있다면 `R
 
 ## 갱신과 배포
 
-GitHub Actions `Static site and weekly data refresh`가 매주 월요일 한국 시각 06:17에 실행되도록 구성했습니다. GitHub의 예약 작업은 지연되거나 건너뛰어질 수 있습니다. Actions 화면의 **Run workflow**로 수동 실행할 수도 있습니다. 장기 비활성 공개 저장소에서는 예약이 비활성화될 수 있으므로 실행 기록을 확인합니다.
+GitHub Actions `Static site and weekly data refresh`가 매주 월요일 한국 시각 06:17에 실행되도록 구성했습니다. GitHub의 예약 작업은 지연되거나 건너뛰어질 수 있습니다. Actions 화면의 **Run workflow**에서 `refresh_data`를 켜서 수동 수집할 수도 있습니다. 코드만 변경해 push하거나 `refresh_data`를 끄면 현재 공개본의 해시 검증된 데이터를 재사용하므로, UI 수정 때문에 API를 반복 조회하거나 오래된 최초 자료로 되돌리지 않습니다. 장기 비활성 공개 저장소에서는 예약이 비활성화될 수 있으므로 실행 기록을 확인합니다.
 
 `DATA_GO_KR_SERVICE_KEY`, `KAKAO_REST_API_KEY`는 저장소의 Actions Secrets에 보관합니다. 코드·정적 데이터·배포 번들에 넣지 않습니다. 수집은 2013년부터 현재 한국 시각 계약월까지 전체를 다시 조회해 취소·정정을 반영합니다. 검토한 단지 고유번호·주소·도로명 이력이 그대로인 좌표는 재사용하고 새 단지만 확인합니다. 수집과 R의 날짜 기준은 모두 한국 시각을 사용합니다.
+
+키를 재발급하면 저장소 **Settings → Secrets and variables → Actions**에서도 두 값을 갱신합니다. PC의 `.Renviron`만 바꾸면 클라우드 작업에는 반영되지 않습니다.
 
 검증 성공 시 `automation/last-validated-refresh.json`에 시각·건수·스냅샷 해시를 기록합니다. 주기적인 검증 기록이 저장소 활동으로 남습니다. 좌표 원장은 새 단지를 확인한 경우에만 바뀝니다. 정적 데이터·RDS·검증 보고서는 Actions의 `validated-data-<실행번호>` artifact로 90일 보관합니다. 이 기록은 데이터 검증 완료를 뜻하며, 실제 공개 배포 성공은 해당 실행의 마지막 Pages 단계에서 확인합니다.
 

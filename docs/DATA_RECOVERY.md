@@ -58,4 +58,4 @@ Rscript scripts/run.R
 
 326개 단지 모두 실제 저장된 격자 폴리곤과 원본/5m 단순화 시흥시 경계 안에 있었습니다. 기존 227개 좌표와 64,761건을 그대로 유지하고 99개 단지·20,783건을 추가했습니다. 거래 중복 204건은 원본대로 보존했습니다. R 자동 검사 202항목과 Python 수집·주소검증 13개 검사를 통과했습니다.
 
-Antigravity의 [최종 복구본 독립 QA §6](COORDINATE_RECOVERY_QA.md#6-final-326-complex-candidate--ego-browser-promotion-gate--pass)도 통과했습니다. 최종 RDS(MD5 `8194d3e0fe255a05c7f7c6eeb0af3dfe`)의 326개 전체 격자·시 경계·좌표 출처를 대조하고, ego-lite 실제 포인터로 배곧동 17개 선택, 2025·2026년 신축 위치, 신축·기존 단지의 개별 가격 추이·회귀선·PCA, 영남1 과거 지번 안내를 검증했습니다. 마커 선택이 격자로 전달되는 현상은 없었습니다. 원본과 동일한 해시의 복구본을 로컬 3838 앱에 반영했으며, 공개 운영 사이트 배포는 별도입니다.
+Antigravity의 [최종 복구본 독립 QA §6](COORDINATE_RECOVERY_QA.md#6-final-326-complex-candidate--ego-browser-promotion-gate--pass)도 통과했습니다. 최종 RDS(MD5 `8194d3e0fe255a05c7f7c6eeb0af3dfe`)의 326개 전체 격자·시 경계·좌표 출처를 대조하고, ego-lite 실제 포인터로 배곧동 17개 선택, 2025·2026년 신축 위치, 신축·기존 단지의 개별 가격 추이·회귀선·PCA, 영남1 과거 지번 안내를 검증했습니다. 마커 선택이 격자로 전달되는 현상은 없었습니다. 이후 사용자의 배포 지시에 따라 원래 공개 Shiny 주소와 정적 사이트에 반영했습니다. [배포·정기 갱신 안내](../STATIC_APP.md).

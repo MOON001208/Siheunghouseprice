@@ -96,8 +96,10 @@ export function renderPca(container, pca, { focused, query = "", enlarged = fals
       boxes.push(b);
       let displayName=name;
       const textWidth=s=>[...s].reduce((v,ch)=>v+(/[\uac00-\ud7af]/.test(ch)?12:6.5),0);
-      while(textWidth(displayName)>width-18&&displayName.length>2)displayName=displayName.slice(0,-1);
-      if(displayName!==name)displayName+="…";
+      if(textWidth(displayName)>width-12){
+        while(textWidth(displayName+"…")>width-12&&displayName.length>2)displayName=displayName.slice(0,-1);
+        displayName+="…";
+      }
       labelLayer.append(el("line",{x1:xx,y1:yy,x2:left+width/2,y2:top+height/2,stroke:feature?"#a8bccb":"#d0d9e0","stroke-width":.8}),
         el("rect",{x:left,y:top,width,height,rx:3,fill:feature?"#edf4fa":"#fff",stroke:feature?"#adc4d7":"#d2dce4"}),
         el("text",{x:left+width/2,y:top+16,"text-anchor":"middle",fill:feature?"#365e7e":"#465b6a"},displayName));

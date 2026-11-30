@@ -1,5 +1,15 @@
 # 실행·배포·복구 절차
 
+## 현재 공개 서비스 (2026-11-30)
+
+기존 [Shiny 주소](https://xoosl0331.shinyapps.io/Siheunghouseprice/)는 85,544건·326개 단지·123개 격자의 개선본으로 배포했습니다. Linux 스테이징에서 한글 차트·배곧동 17개 분석을 확인한 뒤 기존 앱 ID `13687459`에 반영했고, 새 접속의 Shiny 연결·스타일·차트·건수와 오류 없음을 확인했습니다. 배포 번들 ID는 `12885494`입니다.
+
+장기 운영의 주 서비스는 [정적 웹앱](https://moon001208.github.io/Siheunghouseprice/)입니다. [실행·정기 갱신 안내](../STATIC_APP.md)를 따릅니다. 웹 이용 중 R 서버나 API 키가 필요하지 않고 계산은 브라우저 Web Worker에서 수행합니다. 정기 갱신 대상은 정적 사이트이며 Shiny 버전은 위 개선본으로 유지합니다.
+
+실제 서비스 저장소는 사용자가 지정한 `MOON001208/Siheunghouseprice`입니다. 로컬의 옛 `origin` 주소 `MOON001208/Siheung_house_price_predict`와 다르므로, 배포 소스는 명시한 서비스 저장소에 허용 목록으로 반영했습니다. 로컬 HEAD·index·origin과 원 연구 파일은 그대로 보존했습니다. 새 작업 환경은 서비스 저장소를 새로 clone해서 구성하는 편이 명확합니다.
+
+GitHub Actions의 깨끗한 Ubuntu 22.04에서 `renv` 복원·R 검사 202항목·Python 수집/지오코딩/갱신 검사 23개·Node R 기준 비교 5개와 실제 API 전체 재수집·공간 검증·Pages 배포까지 통과했습니다. 실행 기록: [최초 통합 배포](https://github.com/MOON001208/Siheunghouseprice/actions/runs/46431406196), [별도 R CI](https://github.com/MOON001208/Siheunghouseprice/actions/runs/46431406225).
+
 ## 환경
 
 기준 R은 이 PC에 설치된 4.4.2, 의존성은 `DESCRIPTION`과 `renv.lock`입니다. 이 잠금은 기존 설치 버전의 재현 기준이며 최신 보안 업데이트 적용을 의미하지 않습니다. 새 PC/CI에서의 실제 복원 성공은 별도로 확인해야 합니다.
@@ -51,7 +61,7 @@ python scripts/collect-transactions.py --resume-run data/api/refresh-20261130
 python scripts/collect-transactions.py --start 202610 --end 202611
 ```
 
-현재까지는 수동 갱신입니다. 자동 실행 일정은 설정하지 않았습니다. API 원문과 신청 안내: <https://www.data.go.kr/data/15126468/openapi.do>
+위 명령은 로컬 Shiny 자료의 수동 갱신 절차입니다. 정적 서비스의 자동 갱신은 `.github/workflows/static-pages.yml`과 `scripts/refresh-static.py`를 사용합니다. API 원문과 신청 안내: <https://www.data.go.kr/data/15126468/openapi.do>
 
 ### 복구 좌표 사용
 
@@ -69,7 +79,7 @@ Rscript scripts/build-data.R transactions.csv coordinates.csv app/data/snapshot.
 
 API CSV는 완료 상태·실제 파일 MD5·분석 입력 건수가 일치하는 `.metadata.json`이 반드시 함께 있어야 합니다. 취소 행이 남아 있거나 수집 메타데이터가 없으면 준비를 중단합니다. 원본 전체 중복 수와 지도에 유지된 중복 수는 구분합니다. 필수 메타데이터·거래 기간·제외 합계·좌표 범위·식별자를 검사한 v2 RDS만 앱이 읽습니다. 검증된 임시 RDS를 같은 디렉터리에서 이름 변경으로 교체해 불완전한 파일이 노출되는 위험을 줄입니다.
 
-격자는 EPSG:5179의 500m 정규격자이며 기존 경계 파일을 복구한 것은 아닙니다. 공식 시 경계 대신 주변 범위만 검사하므로 현재 스냅샷은 데이터 복구 전 검토용 기준입니다. 출처 MD5는 파일 변경 추적용이며 보안 서명은 아닙니다.
+격자는 EPSG:5179의 500m 정규격자입니다. 빌드의 주변 범위 검사 후 별도 공간 게이트에서 저장된 격자 폴리곤·검토된 시 경계 포함 여부를 검사합니다. 새 단지가 경계에서 5m 이내이면 원본 경계 검토를 위해 배포를 중단합니다. 표시 경계는 법적 측량 경계가 아니며 출처 MD5는 파일 변경 추적용이고 보안 서명은 아닙니다.
 
 준비 작업은 운영 프로세스 밖에서 수행합니다. 이전 입력 파일·RDS·JSON을 함께 버전 보관하고, 빌드 후 검사에 성공한 묶음만 배포합니다. 출력 파일을 여러 프로세스에서 동시에 덮어쓰지 않습니다. 앱은 시작 시 한 번 스냅샷을 읽으므로 갱신하려면 검증 후 새 버전을 배포해야 합니다.
 
@@ -113,7 +123,16 @@ Rscript scripts/deploy.R
 Rscript scripts/deploy.R --production
 ```
 
-대상은 기존 `Siheunghouseprice`입니다. 현재 작업에서는 원격 배포나 Git push를 수행하지 않습니다. 첫 교체 전에는 예전 배포의 소스와 네 개의 누락된 공간 RData를 확보해야 합니다. 새 코드만 보관하면 원래 서비스로 돌아갈 수 없습니다.
+대상은 기존 `Siheunghouseprice`, 앱 ID `13687459`입니다. 사용자의 운영 배포 지시에 따라 스테이징 검증 후 교체했습니다. 교체 전 서버에 보관된 원 번들 `9626151`(MD5 `cbdbae0b37cc311a9cc25a6266cbb2d8`)의 복구 가능 여부를 확인하고 `artifacts/deployments/original-production-rollback.json`에 기록했습니다.
+
+```powershell
+# 서버 보관 원 번들의 가용성만 검사
+Rscript scripts/rollback-shiny.R artifacts/deployments/original-production-rollback.json
+# 의도적으로 원 배포로 되돌릴 때만 실행
+Rscript scripts/rollback-shiny.R artifacts/deployments/original-production-rollback.json --execute
+```
+
+원 번들의 오프라인 아카이브와 누락된 네 공간 RData는 확보하지 못했습니다. 이 원복 경로는 서버의 원 번들 보존에 의존합니다. 새 개선본의 소스·검증된 RDS는 별도로 보존하고, 향후 정적 갱신에서는 검증 자료와 RDS·보고서를 Actions artifact로 90일 보관합니다. `rollback-shiny.R`은 잠긴 rsconnect 환경의 내부 클라이언트를 사용합니다.
 
 ## 장애와 복구
 
@@ -122,4 +141,4 @@ Rscript scripts/deploy.R --production
 - 잘못된 수치/지역: 갱신을 중단하고 마지막 검증 완료된 입력·스냅샷·코드 묶음으로 재배포합니다.
 - 메모리/세션 종료: shinyapps.io 로그에서 시작/세션 종료와 플랫폼 오류를 확인하고 동시 세션·메모리 사용을 측정합니다.
 
-로그에는 시작 시 스냅샷 기간·건수와 세션 종료만 추가했습니다. 외부 가용성 검사·알림·데이터 갱신 자동화는 아직 구성하지 않았습니다. HTTP 200 검사는 WebSocket 연결과 지도 선택/표 계산의 정상 동작까지 보증하지 않습니다.
+Shiny 로그에는 시작 시 스냅샷 기간·건수와 세션 종료를 남깁니다. 정적 갱신의 성공·실패는 GitHub Actions에서 확인합니다. 검증이 실패하면 현재 공개본을 교체하지 않습니다. 별도 24시간 가용성 감시·부하 시험은 구성하지 않았습니다. HTTP 200 검사와 실제 브라우저 동작 검증은 구분합니다.
