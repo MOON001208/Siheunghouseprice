@@ -1,0 +1,20 @@
+Package: siheungservice
+Title: Siheung Apartment Transaction Explorer
+Version: 0.1.0
+Description: Reproducible operations and regression checks for a Shiny transaction explorer.
+Encoding: UTF-8
+Depends: R (>= 4.4.0)
+Imports:
+    shiny,
+    leaflet,
+    DT,
+    ggplot2,
+    ggrepel,
+    scales,
+    htmltools,
+    renv,
+    rsconnect,
+    sf,
+    jsonlite,
+    testthat,
+    fs

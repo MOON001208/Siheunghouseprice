@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="시흥시 아파트 실거래를 지도에서 고르고 가격 분포, 단지별 가격 추이와 특성을 비교하세요.">
+  <title>시흥 아파트 실거래 비교</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="vendor/MarkerCluster.css">
+  <link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="vendor/markercluster.js"></script>
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div><h1>시흥 아파트 실거래 비교</h1><p>지도에서 고르고, 세 그래프로 비교하세요.</p></div>
+    <div class="source-heading"><span id="data-period">검증된 거래 자료를 불러오고 있습니다.</span><button id="source-open" class="text-button">자료 안내</button></div>
+  </header>
+  <p id="load-status" role="status">거래 자료를 불러오는 중입니다.</p>
+  <section class="workspace" aria-label="지도와 비교 조건">
+    <div class="map-column">
+      <div class="map-toolbar">
+        <fieldset class="mode"><legend class="sr-only">지도 선택 방식</legend><label><input type="radio" name="mode" value="grid" checked> 지역 선택</label><label><input type="radio" name="mode" value="apartments"> 아파트 선택</label></fieldset>
+        <button id="clear" class="text-button">선택 해제 · Esc</button>
+      </div>
+      <div id="map" aria-label="시흥시 아파트와 500m 격자 지도"></div>
+      <p id="map-hint" class="helper">지도 격자를 클릭해 여러 지역을 함께 고르세요. 다시 누르면 해제됩니다. 휠로 확대·축소할 수 있습니다.</p>
+      <section id="apartment-picker" hidden aria-label="아파트 여러 개 고르기">
+        <label for="apartment-search">아파트 이름으로 추가</label>
+        <input id="apartment-search" type="search" placeholder="아파트 이름, 동네 또는 지번" autocomplete="off" aria-controls="apartment-options">
+        <div id="apartment-options" class="apartment-options" hidden></div>
+        <div id="selected-apartments" class="selected-apartments" aria-live="polite"></div>
+      </section>
+    </div>
+    <aside class="filters" aria-label="거래 비교 조건">
+      <div class="section-heading"><h2>비교 조건</h2><button id="reset" class="text-button">초기화</button></div>
+      <div class="filter-group"><label>전용면적 <span class="unit">㎡</span></label><output id="area-values"></output><div class="dual-range"><input id="area-min" type="range" aria-label="최소 전용면적"><input id="area-max" type="range" aria-label="최대 전용면적"></div></div>
+      <div class="filter-group"><label>건축 연도</label><output id="built-values"></output><div class="dual-range"><input id="built-min" type="range" aria-label="최소 건축 연도"><input id="built-max" type="range" aria-label="최대 건축 연도"></div></div>
+      <div class="filter-group"><label for="date-min">거래 기간</label><div class="dates"><input id="date-min" type="date" aria-label="거래 시작일"><span>~</span><input id="date-max" type="date" aria-label="거래 종료일"></div><p id="date-error" role="alert" hidden>시작일과 종료일을 확인해 주세요.</p></div>
+      <div class="filter-group dong-group"><label for="dong">동네로 좁히기 · 법정동</label><select id="dong"><option value="">시흥시 전체</option></select><p class="helper">거래를 좁히고 지도를 이동합니다. 파란 점선은 해당 동네 거래 격자입니다.</p></div>
+    </aside>
+  </section>
+  <div class="comparison-bar"><p id="summary" role="status">자료를 준비하고 있습니다.</p><div class="shared-legend"><span><i class="swatch city"></i>시흥시 전체</span><span><i class="swatch selected"></i>선택 지역</span></div></div>
+  <nav class="tabs" aria-label="분석 보기"><button id="chart-tab" role="tab" aria-selected="true" aria-controls="charts">차트</button><button id="table-tab" role="tab" aria-selected="false" aria-controls="table-panel">거래 내역</button></nav>
+  <section id="charts" class="charts" role="tabpanel" aria-labelledby="chart-tab">
+    <article><div class="chart-heading"><h2>가격 분포</h2><button class="text-button zoom" data-chart="density">크게 보기</button></div><div id="density-chart" class="chart" aria-label="평당가격 분포"></div><p class="helper">점선은 평균 가격입니다. 오른쪽에 있을수록 평당가격이 높습니다.</p></article>
+    <article><div class="chart-heading"><h2>월별 가격 흐름</h2><div class="chart-actions"><select id="trend-mode" aria-label="가격 추이 비교 방식"><option value="scope">지역 비교</option><option value="apartments">아파트별</option></select><button class="text-button zoom" data-chart="trend">크게 보기</button></div></div><div id="trend-chart" class="chart" aria-label="월별 평당가격과 회귀선"></div><div id="trend-legend" class="trend-legend"></div><p id="trend-note" class="helper">실선·점은 월평균, 점선은 선형 회귀선입니다.</p></article>
+    <article><div class="chart-heading"><h2>아파트 특성 비교 · PCA</h2><button class="text-button zoom" data-chart="pca">크게 보기</button></div><div id="pca-chart" class="chart" aria-label="아파트별 주성분 분석"></div><p id="pca-inspect" class="helper" aria-live="polite">지역이나 여러 아파트를 고르면 단지 특성을 비교할 수 있습니다.</p></article>
+  </section>
+  <section id="table-panel" role="tabpanel" aria-labelledby="table-tab" hidden>
+    <div class="table-toolbar"><label for="table-search">표 내 검색 <input id="table-search" type="search" placeholder="아파트, 동네 또는 거래일"></label><button id="download">현재 거래 CSV</button></div>
+    <div class="table-scroll"><table><thead><tr><th><button data-sort="date">거래일</button></th><th>동네</th><th>지번</th><th>아파트</th><th>건축연도</th><th><button data-sort="area">전용면적(㎡)</button></th><th>층</th><th><button data-sort="price">거래금액(만원)</button></th><th><button data-sort="py">평당가격(만원/평)</button></th></tr></thead><tbody id="table-body"></tbody></table></div>
+    <div class="pagination"><span id="table-count" role="status"></span><div><button id="page-prev">이전</button><button id="page-next">다음</button></div></div>
+  </section>
+  <details class="reading-guide"><summary>PCA 그래프 읽는 법</summary><p>각 점은 선택한 아파트입니다. 가까운 단지끼리 특성이 비슷합니다. 화살표는 해당 특성이 증가하는 방향이고, 축의 괄호는 각 주성분이 설명하는 분산 비율입니다. 점에 마우스를 올리거나 터치하면 이름을 확인할 수 있습니다. 세 개 이상의 유효한 단지가 필요합니다.</p></details>
+  <footer><p>좌표가 연결된 국토부 매매 실거래를 표시합니다. 거래 기록이 없는 신축 등 전체 아파트 재고를 뜻하지 않습니다. 최근 거래는 신고·취소·정정에 따라 바뀔 수 있습니다.</p><a href="https://xoosl0331.shinyapps.io/Siheunghouseprice/">Shiny 버전</a><a href="https://github.com/MOON001208/Siheunghouseprice">소스와 갱신 기록</a></footer>
+</main>
+<dialog id="chart-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title"></h2><button id="dialog-close" aria-label="확대 차트 닫기">닫기</button></div><label id="pca-search-label" hidden>아파트 이름 찾기 <input id="pca-search" type="search" placeholder="이름 또는 지번 검색"></label><div id="detail-chart" class="detail-chart"></div><div id="detail-legend" class="trend-legend"></div><p id="detail-inspect" class="helper" aria-live="polite"></p></dialog>
+<dialog id="source-dialog" aria-labelledby="source-title"><div class="dialog-heading"><h2 id="source-title">자료 안내</h2><button id="source-close">닫기</button></div><div id="source-content"></div></dialog>
+<noscript><p>지도와 비교 차트를 사용하려면 JavaScript를 켜 주세요. <a href="https://xoosl0331.shinyapps.io/Siheunghouseprice/">Shiny 버전 열기</a></p></noscript>
+</body>
+</html>

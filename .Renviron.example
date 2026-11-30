@@ -1,0 +1,4 @@
+# Copy to a private .Renviron and supply your own key only when collecting data.
+DATA_GO_KR_SERVICE_KEY=
+KAKAO_REST_API_KEY=
+SHINYAPPS_ACCOUNT=xoosl0331

@@ -1,0 +1,11 @@
+# Only this folder is deployed. Legacy analysis files and credentials stay outside.
+source("R/data.R", local = TRUE, encoding = "UTF-8")
+source("R/boundary.R", local = TRUE, encoding = "UTF-8")
+source("R/charts.R", local = TRUE, encoding = "UTF-8")
+source("R/server.R", local = TRUE, encoding = "UTF-8")
+source("R/ui.R", local = TRUE, encoding = "UTF-8")
+options(shiny.sanitize.errors = TRUE, shiny.fullstacktrace = FALSE)
+bundle <- load_snapshot()
+city_boundary <- load_city_boundary()
+message(sprintf("event=app_start rows=%d snapshot_date=%s", nrow(bundle$transactions), bundle$metadata$date_max))
+shiny::shinyApp(ui = app_ui(bundle), server = make_server(bundle, city_boundary))

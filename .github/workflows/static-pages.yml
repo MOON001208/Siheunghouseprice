@@ -1,0 +1,83 @@
+name: Static site and weekly data refresh
+on:
+  workflow_dispatch:
+  schedule:
+    # Monday 06:17 Asia/Seoul. GitHub may delay scheduled runs.
+    - cron: '17 21 * * 0'
+  push:
+    branches: [main]
+    paths:
+      - 'static/**'
+      - 'scripts/**'
+      - 'app/R/**'
+      - 'app/data/*.geojson'
+      - 'automation/**'
+      - 'renv.lock'
+      - '.github/workflows/static-pages.yml'
+permissions:
+  contents: read
+concurrency:
+  group: siheung-static-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install pinned map assets
+        run: npm ci --prefix static --ignore-scripts --no-audit --no-fund
+      - run: node scripts/prepare-static.mjs
+      - name: Test static calculations against frozen R reference
+        run: |
+          mkdir -p artifacts/static-parity
+          cp tests/fixtures/static-parity-golden.json artifacts/static-parity/r-golden.json
+          node --test tests/static-engine.test.mjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: renv
+          use-public-rspm: true
+      - name: Install Linux build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libssl-dev libcurl4-openssl-dev libpng-dev libxml2-dev fonts-noto-cjk
+      - uses: r-lib/actions/setup-renv@v2
+      - name: Test collectors and refresh gates without credentials
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Run Shiny and snapshot regression checks
+        run: Rscript scripts/check.R
+      - name: Collect, verify coordinates, and export a complete candidate
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: python scripts/refresh-static.py --execute
+      - run: node scripts/check-static-output.mjs
+      - name: Persist verified coordinate registry
+        run: |
+          if ! git diff --quiet -- automation/coordinate-registry.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add automation/coordinate-registry.json
+            git commit -m 'Refresh verified apartment coordinate registry'
+            git push origin HEAD:main
+          fi
+      - name: Package only public application assets
+        run: node scripts/package-static.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/static-site
+      - name: Publish verified static site
+        id: deployment
+        uses: actions/deploy-pages@v5
