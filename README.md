@@ -3,11 +3,6 @@
 
 **[빠른 웹앱 열기](https://moon001208.github.io/Siheunghouseprice/)** · [Shiny 개선본](https://xoosl0331.shinyapps.io/Siheunghouseprice/)
 
-지도에서 여러 지역·아파트를 고르고 가격 분포, 단지별 월평균·회귀선과 PCA를 비교합니다. 정적 웹앱은 브라우저에서 계산하며 R 서버 기동을 기다리지 않습니다.
-
-정적 사이트는 매주 월요일 한국 시각 06:17 전체 매매 이력을 다시 수집·검증한 뒤 갱신하도록 설정했습니다. 검증 실패 시 마지막 정상 공개본을 유지합니다. API 키는 Actions Secrets에만 보관합니다. GitHub 예약 작업은 지연될 수 있습니다.
-
-[실행·자동 갱신·키 교체 안내](STATIC_APP.md) · [갱신 실행 기록](https://github.com/MOON001208/Siheunghouseprice/actions/workflows/static-pages.yml) · [R/JavaScript 수치 검증](docs/STATIC_DATA_PARITY.md) · [화면 검증](docs/STATIC_ROOT_QA.md)
 
 신고된 매매 이력을 분석하는 앱이며 거래가 없는 신축까지 포함한 전체 공동주택 재고 명부는 아닙니다. Shiny 주소는 2026-11-30 개선본으로 유지하고 이후 정기 갱신은 정적 사이트에 적용합니다.
 
