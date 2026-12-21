@@ -2,7 +2,7 @@
   "schema_version": 1,
   "policy": "siheung-city-code-road-and-parcel-exact-v1",
   "seeded_at_utc": "2026-11-30T13:29:33Z",
-  "updated_at_utc": "2026-11-30T13:29:33Z",
+  "updated_at_utc": "2026-12-21T00:42:00Z",
   "source_baseline": {
     "api_run": "refresh-20261130",
     "geocoding_run": "refresh-20261130",
@@ -18,14 +18,14 @@
     }
   },
   "counts": {
-    "total": 330,
-    "mapped": 326,
+    "total": 331,
+    "mapped": 327,
     "known_historical_unresolved": 4,
     "by_source": {
       "kakao_historical_parcel": 1,
       "kakao_reviewed_parcel": 1,
       "kakao_reviewed_road": 5,
-      "kakao_verified": 92,
+      "kakao_verified": 93,
       "legacy_cache": 227,
       "unresolved": 4
     }
@@ -8402,6 +8402,40 @@
       "provenance": {
         "origin": "baseline_seed",
         "recorded_at_utc": "2026-11-30T12:36:57Z"
+      }
+    },
+    "41390-2877": {
+      "apt_seq": "41390-2877",
+      "juso_jibun": "신천동955MS스타리움아파트2단지",
+      "dong_nm": "신천동",
+      "jibun": "955",
+      "apt_nm": "MS스타리움아파트2단지",
+      "status": "mapped",
+      "coordinate_source": "kakao_verified",
+      "coord_x": 126.789447012514,
+      "coord_y": 37.4345937450797,
+      "query": "경기도 시흥시 수인로3325번길 50",
+      "matched_address": "경기 시흥시 수인로3325번길 50",
+      "building_name": "MS 스타리움 (201동)",
+      "latest_road": {
+        "name": "수인로3325번길",
+        "main": 50,
+        "sub": 0,
+        "query": "경기도 시흥시 수인로3325번길 50"
+      },
+      "observed_roads": [
+        {
+          "name": "수인로3325번길",
+          "main": 50,
+          "sub": 0,
+          "query": "경기도 시흥시 수인로3325번길 50"
+        }
+      ],
+      "road_fingerprint": "6b536f66c228ecb2dc8d19e2965ffa534945097ab231182812a5d2929e4e51bb",
+      "provenance": {
+        "origin": "automated_refresh",
+        "recorded_at_utc": "2026-12-21T00:41:36Z",
+        "response_sha256": "9c1b0ab999c33c9d945e03bea73964163dcd5ef66ea1f20d09a30f3bcc969b81"
       }
     },
     "41390-29": {

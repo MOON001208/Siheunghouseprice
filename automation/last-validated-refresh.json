@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-12-14T09:44:40.108Z",
-  "dataGeneratedAt": "2026-12-14T09:44:25Z",
-  "snapshot": "snapshot.d1a9c8dd89a135d94e935bf30c767ce3.json",
-  "rows": 85725,
-  "apartments": 326,
+  "validatedAt": "2026-12-21T00:42:00.493Z",
+  "dataGeneratedAt": "2026-12-21T00:41:39Z",
+  "snapshot": "snapshot.33fced5fa2bc369adb0b4d24f9cdda70.json",
+  "rows": 85842,
+  "apartments": 327,
   "grids": 123,
-  "sourceRows": 85843,
+  "sourceRows": 85960,
   "missingCoordinates": 118,
-  "dateMax": "2026-12-11",
-  "workflowRun": "https://github.com/MOON001208/Siheunghouseprice/actions/runs/49255412088"
+  "dateMax": "2026-12-20",
+  "workflowRun": "https://github.com/MOON001208/Siheunghouseprice/actions/runs/50700949559"
 }
